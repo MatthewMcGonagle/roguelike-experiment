@@ -5,7 +5,7 @@ use sdl3::video::Window;
 
 use crate::components::*;
 use crate::components::for_entities::*;
-use crate::containers::ByEid;
+use crate::containers::*;
 use crate::data::*;
 use crate::game_state::*;
 use crate::entities::Entities;
@@ -21,7 +21,7 @@ fn draw_square(coords: &Coordinates, coord_scale: usize, render: &Render, canvas
     canvas.fill_rect(square).map_err(|e| Errors::SDL3Error(e))
 }
 
-pub fn draw_squares(coords: &CoordinateComponents, coord_scale: usize, renders: &Renders, canvas: &mut Canvas<Window>) -> Result<(), Errors> { 
+pub fn draw_squares(coords: &VecIndexedByEid<Coordinates>, coord_scale: usize, renders: &Renders, canvas: &mut Canvas<Window>) -> Result<(), Errors> { 
     for (e_id, c) in coords.iter_w_eid() {
         match c {
             None => (),
@@ -53,7 +53,7 @@ pub fn update_timers(decision_timers: &mut DecisionTimers, decisions_ready: &mut
     }
 }
 
-fn move_coords_for_blocking(e_id: usize, e_coords: &mut CoordinateComponents, c_query: &mut CoordinatesQuery, target_coords: Coordinates) -> Option<()> {
+fn move_coords_for_blocking(e_id: usize, e_coords: &mut VecIndexedByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates) -> Option<()> {
     let target_space = c_query.get_mut(target_coords.x, target_coords.y).ok()?;
     match target_space {
         SpaceData::Empty => {
@@ -69,7 +69,7 @@ fn move_coords_for_blocking(e_id: usize, e_coords: &mut CoordinateComponents, c_
 }
 
 fn move_coords(
-    e_id: usize, blocking: &mut Blocking, e_coords: &mut CoordinateComponents, c_query: &mut CoordinatesQuery, target_coords: Coordinates
+    e_id: usize, blocking: &mut Blocking, e_coords: &mut VecIndexedByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates
     ) -> Option<()> {
     if blocking.get(e_id).map(|b| b.clone() == BlockingType::Movement).unwrap_or(false) {
         move_coords_for_blocking(e_id, e_coords, c_query, target_coords)
@@ -90,7 +90,7 @@ fn target_of_shift(coords: &Coordinates, coord_width: usize, coord_height: usize
 }
 
 fn shift(
-    e_id: usize, blocking: &mut Blocking, e_coords: &mut CoordinateComponents, c_query: &mut CoordinatesQuery, coord_width: usize, coord_height: usize,
+    e_id: usize, blocking: &mut Blocking, e_coords: &mut VecIndexedByEid<Coordinates>, c_query: &mut CoordinatesQuery, coord_width: usize, coord_height: usize,
     shift: (i32, i32)
     ) -> Option<()> {
     let coords = e_coords.get(e_id)?;
@@ -346,8 +346,8 @@ fn decide_hunting_target<'a, T: ByEid<'a, AlignmentType>>(
     Ok(action)
 }
 
-fn find_hunting_target<'a, T: ByEid<'a, Coordinates>>(
-    max_line_distance: i32, hunter_coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a T, queries: &Queries)
+fn find_hunting_target<'a>(
+    max_line_distance: i32, hunter_coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a VecIndexedByEid<Coordinates>, queries: &Queries)
     -> Result<Option<(AlignmentType, i32, usize, &'a Coordinates)>, Errors>
 {
     let target_alignment = match alignment {
@@ -366,8 +366,8 @@ fn find_hunting_target<'a, T: ByEid<'a, Coordinates>>(
     Ok(targets.min().map(|(d2, x, c)| (target_alignment, d2, x, c)))
 }
 
-fn decide_hunting<'a, T: ByEid<'a, Coordinates>, U: ByEid<'a, AlignmentType>>(
-    e_id: usize, coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a T, alignments: &U, queries: &Queries) ->
+fn decide_hunting<'a, U: ByEid<'a, AlignmentType>>(
+    e_id: usize, coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a VecIndexedByEid<Coordinates>, alignments: &U, queries: &Queries) ->
     Result<Action, Errors>
 {
     let max_distance = 5;

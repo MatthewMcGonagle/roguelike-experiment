@@ -80,7 +80,7 @@ impl Entities {
                 components.alignments.add(e_id, a.clone())
                 }),
             entity.blocking.as_ref().map(|b| components.blocking.add(e_id, b.clone())),
-            entity.coords.as_ref().map(|cs| components.coords.add(e_id, cs.clone())),
+            entity.coords.as_ref().map(|cs| { components.coords.add_or_replace(e_id, cs.clone()); ComponentType::Coordinates }),
             entity.decision_timer.as_ref().map(|dt| components.decision_timers.add(e_id, dt.clone())),
             entity.health.as_ref().map(|h| components.healths.add(e_id, h.clone())),
             entity.owner.map(|o| components.owner.add(e_id, o)),

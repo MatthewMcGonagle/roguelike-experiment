@@ -64,7 +64,7 @@ impl ComponentMaps {
 
 #[derive(Debug, PartialEq)]
 pub struct Components {
-    pub coords: CoordinateComponents,
+    pub coords: VecIndexedByEid<Coordinates>,
     pub blocking: Blocking,
     pub decision_timers: DecisionTimers,
     pub ais: Ais,
@@ -78,7 +78,7 @@ pub struct Components {
 impl Components {
     pub fn initialize(capacity: usize) -> Components {
         Components {
-            coords: CoordinateComponents::initialize(capacity),
+            coords: VecIndexedByEid::initialize(capacity),
             blocking: Blocking::initialize(capacity),
             decision_timers: DecisionTimers::initialize(capacity),
             ais: Ais::initialize(capacity),
@@ -92,15 +92,15 @@ impl Components {
 
     pub fn to_maps(&self) -> ComponentMaps {
         ComponentMaps {
-            coords: self.coords.to_map(),
-            blocking: self.blocking.to_map(),
-            decision_timers: self.decision_timers.to_map(),
-            ais: self.ais.to_map(),
-            states: self.states.to_map(),
-            renders: self.renders.to_map(),
-            owner: self.owner.to_map(),
-            alignments: self.alignments.to_map(),
-            healths: self.healths.to_map()
+            coords: self.coords.clone().to_map(),
+            blocking: self.blocking.the_values().clone().to_map(),
+            decision_timers: self.decision_timers.the_values().clone().to_map(),
+            ais: self.ais.the_values().clone().to_map(),
+            states: self.states.the_values().clone().to_map(),
+            renders: self.renders.the_values().clone().to_map(),
+            owner: self.owner.the_values().clone().to_map(),
+            alignments: self.alignments.the_values().clone().to_map(),
+            healths: self.healths.the_values().clone().to_map()
         }
     } 
 }
