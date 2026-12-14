@@ -73,7 +73,7 @@ impl Entities {
         Entities::add_to_coords_query_when_needed(queries, entity, e_id)?;
 
         let components_added = Vec::from([
-            entity.ai.as_ref().map(|ai| components.ais.add(e_id, ai.clone())),
+            entity.ai.as_ref().map(|ai| { components.ais.add_or_replace(e_id, ai.clone()); ComponentType::Ai }),
             entity.alignment.as_ref().map(|a| {
                 // TODO: Make an error when missing.
                 let _ = queries.alignments.get_mut(a).map(|es| es.insert(e_id));
