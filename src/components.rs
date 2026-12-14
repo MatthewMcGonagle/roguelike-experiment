@@ -65,7 +65,7 @@ impl ComponentMaps {
 #[derive(Debug, PartialEq)]
 pub struct Components {
     pub coords: VecIndexedByEid<Coordinates>,
-    pub blocking: Blocking,
+    pub blocking: VecIndexedByEid<BlockingType>,
     pub decision_timers: DecisionTimers,
     pub ais: Ais,
     pub states: States,
@@ -79,7 +79,7 @@ impl Components {
     pub fn initialize(capacity: usize) -> Components {
         Components {
             coords: VecIndexedByEid::initialize(capacity),
-            blocking: Blocking::initialize(capacity),
+            blocking: VecIndexedByEid::initialize(capacity),
             decision_timers: DecisionTimers::initialize(capacity),
             ais: Ais::initialize(capacity),
             states: States::initialize(capacity),
@@ -93,7 +93,7 @@ impl Components {
     pub fn to_maps(&self) -> ComponentMaps {
         ComponentMaps {
             coords: self.coords.clone().to_map(),
-            blocking: self.blocking.the_values().clone().to_map(),
+            blocking: self.blocking.clone().to_map(),
             decision_timers: self.decision_timers.the_values().clone().to_map(),
             ais: self.ais.the_values().clone().to_map(),
             states: self.states.the_values().clone().to_map(),

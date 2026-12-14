@@ -79,7 +79,7 @@ impl Entities {
                 let _ = queries.alignments.get_mut(a).map(|es| es.insert(e_id));
                 components.alignments.add(e_id, a.clone())
                 }),
-            entity.blocking.as_ref().map(|b| components.blocking.add(e_id, b.clone())),
+            entity.blocking.as_ref().map(|b| { components.blocking.add_or_replace(e_id, b.clone()); ComponentType::Blocking }),
             entity.coords.as_ref().map(|cs| { components.coords.add_or_replace(e_id, cs.clone()); ComponentType::Coordinates }),
             entity.decision_timer.as_ref().map(|dt| components.decision_timers.add(e_id, dt.clone())),
             entity.health.as_ref().map(|h| components.healths.add(e_id, h.clone())),

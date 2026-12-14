@@ -69,7 +69,7 @@ fn move_coords_for_blocking(e_id: usize, e_coords: &mut VecIndexedByEid<Coordina
 }
 
 fn move_coords(
-    e_id: usize, blocking: &mut Blocking, e_coords: &mut VecIndexedByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates
+    e_id: usize, blocking: &mut VecIndexedByEid<BlockingType>, e_coords: &mut VecIndexedByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates
     ) -> Option<()> {
     if blocking.get(e_id).map(|b| b.clone() == BlockingType::Movement).unwrap_or(false) {
         move_coords_for_blocking(e_id, e_coords, c_query, target_coords)
@@ -90,7 +90,12 @@ fn target_of_shift(coords: &Coordinates, coord_width: usize, coord_height: usize
 }
 
 fn shift(
-    e_id: usize, blocking: &mut Blocking, e_coords: &mut VecIndexedByEid<Coordinates>, c_query: &mut CoordinatesQuery, coord_width: usize, coord_height: usize,
+    e_id: usize,
+    blocking: &mut VecIndexedByEid<BlockingType>,
+    e_coords: &mut VecIndexedByEid<Coordinates>,
+    c_query: &mut CoordinatesQuery,
+    coord_width: usize,
+    coord_height: usize,
     shift: (i32, i32)
     ) -> Option<()> {
     let coords = e_coords.get(e_id)?;
