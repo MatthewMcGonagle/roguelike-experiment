@@ -43,7 +43,7 @@ fn update_timer(timer: &mut Timer) -> bool {
     }
 }
 
-pub fn update_timers(decision_timers: &mut DecisionTimers, decisions_ready: &mut DecisionsReady) {
+pub fn update_timers(decision_timers: &mut VecIndexedByEid<Timer>, decisions_ready: &mut DecisionsReady) {
     for (e_id, maybe_timer) in decision_timers.iter_mut_w_eid() {
         if let Some(t) = maybe_timer.as_mut() { 
             if update_timer(t) {

@@ -81,7 +81,7 @@ impl Entities {
                 }),
             entity.blocking.as_ref().map(|b| { components.blocking.add_or_replace(e_id, b.clone()); ComponentType::Blocking }),
             entity.coords.as_ref().map(|cs| { components.coords.add_or_replace(e_id, cs.clone()); ComponentType::Coordinates }),
-            entity.decision_timer.as_ref().map(|dt| components.decision_timers.add(e_id, dt.clone())),
+            entity.decision_timer.as_ref().map(|dt| { components.decision_timers.add_or_replace(e_id, dt.clone()); ComponentType::DecisionTimer }),
             entity.health.as_ref().map(|h| components.healths.add(e_id, h.clone())),
             entity.owner.map(|o| components.owner.add(e_id, o)),
             entity.render.as_ref().map(|r| components.renders.add(e_id, r.clone())),

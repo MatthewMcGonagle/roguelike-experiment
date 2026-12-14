@@ -66,7 +66,7 @@ impl ComponentMaps {
 pub struct Components {
     pub coords: VecIndexedByEid<Coordinates>,
     pub blocking: VecIndexedByEid<BlockingType>,
-    pub decision_timers: DecisionTimers,
+    pub decision_timers: VecIndexedByEid<Timer>,
     pub ais: Ais,
     pub states: States,
     pub renders: Renders,
@@ -80,7 +80,7 @@ impl Components {
         Components {
             coords: VecIndexedByEid::initialize(capacity),
             blocking: VecIndexedByEid::initialize(capacity),
-            decision_timers: DecisionTimers::initialize(capacity),
+            decision_timers: VecIndexedByEid::initialize(capacity),
             ais: Ais::initialize(capacity),
             states: States::initialize(capacity),
             renders: Renders::initialize(capacity),
@@ -94,7 +94,7 @@ impl Components {
         ComponentMaps {
             coords: self.coords.clone().to_map(),
             blocking: self.blocking.clone().to_map(),
-            decision_timers: self.decision_timers.the_values().clone().to_map(),
+            decision_timers: self.decision_timers.clone().to_map(),
             ais: self.ais.the_values().clone().to_map(),
             states: self.states.the_values().clone().to_map(),
             renders: self.renders.the_values().clone().to_map(),
