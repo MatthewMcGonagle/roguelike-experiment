@@ -318,9 +318,14 @@ fn find_path_next_move(path_length_max: i32, origin: &Coordinates, dest: &Coordi
     Ok(maybe_next_move)
 }
 
-fn decide_hunting_target<'a, T: ByEid<'a, AlignmentType>>(
+fn decide_hunting_target<'a>(
     max_path_length: i32,
-    e_id: usize, hunter_coords: &Coordinates, target_alignment: &AlignmentType, target_coords: &Coordinates, alignments: &T, queries: &Queries)
+    e_id: usize,
+    hunter_coords: &Coordinates,
+    target_alignment: &AlignmentType,
+    target_coords: &Coordinates,
+    alignments: &VecIndexedByEid<AlignmentType>,
+    queries: &Queries)
     -> Result<Action, Errors> {
 
     let next_move = find_path_next_move(max_path_length, hunter_coords, target_coords, queries)?;
@@ -372,8 +377,13 @@ fn find_hunting_target<'a>(
     Ok(targets.min().map(|(d2, x, c)| (target_alignment, d2, x, c)))
 }
 
-fn decide_hunting<'a, U: ByEid<'a, AlignmentType>>(
-    e_id: usize, coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a VecIndexedByEid<Coordinates>, alignments: &U, queries: &Queries) ->
+fn decide_hunting<'a>(
+    e_id: usize,
+    coords: &Coordinates,
+    alignment: &AlignmentType,
+    coordinates: &'a VecIndexedByEid<Coordinates>,
+    alignments: &VecIndexedByEid<AlignmentType>,
+    queries: &Queries) ->
     Result<Action, Errors>
 {
     let max_distance = 5;

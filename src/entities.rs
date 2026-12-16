@@ -77,7 +77,8 @@ impl Entities {
             entity.alignment.as_ref().map(|a| {
                 // TODO: Make an error when missing.
                 let _ = queries.alignments.get_mut(a).map(|es| es.insert(e_id));
-                components.alignments.add(e_id, a.clone())
+                components.alignments.add_or_replace(e_id, a.clone());
+                ComponentType::Alignment
                 }),
             entity.blocking.as_ref().map(|b| { components.blocking.add_or_replace(e_id, b.clone()); ComponentType::Blocking }),
             entity.coords.as_ref().map(|cs| { components.coords.add_or_replace(e_id, cs.clone()); ComponentType::Coordinates }),
