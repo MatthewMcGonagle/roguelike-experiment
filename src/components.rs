@@ -72,7 +72,7 @@ pub struct Components {
     pub renders: VecIndexedByEid<Render>,
     pub owner: VecIndexedByEid<usize>,
     pub alignments: VecIndexedByEid<AlignmentType>,
-    pub healths: Healths
+    pub healths: VecIndexedByEid<i32>
 }
 
 impl Components {
@@ -86,7 +86,7 @@ impl Components {
             renders: VecIndexedByEid::initialize(capacity),
             owner: VecIndexedByEid::initialize(capacity),
             alignments: VecIndexedByEid::initialize(capacity),
-            healths: Healths::initialize(capacity)
+            healths: VecIndexedByEid::initialize(capacity)
         }
     }
 
@@ -100,7 +100,7 @@ impl Components {
             renders: self.renders.clone().to_map(),
             owner: self.owner.clone().to_map(),
             alignments: self.alignments.clone().to_map(),
-            healths: self.healths.the_values().clone().to_map()
+            healths: self.healths.clone().to_map()
         }
     } 
 }
