@@ -69,7 +69,7 @@ pub struct Components {
     pub decision_timers: VecIndexedByEid<Timer>,
     pub ais: VecIndexedByEid<Ai>,
     pub states: VecIndexedByEid<u32>,
-    pub renders: Renders,
+    pub renders: VecIndexedByEid<Render>,
     pub owner: Owner,
     pub alignments: Alignments,
     pub healths: Healths
@@ -83,7 +83,7 @@ impl Components {
             decision_timers: VecIndexedByEid::initialize(capacity),
             ais: VecIndexedByEid::initialize(capacity),
             states: VecIndexedByEid::initialize(capacity),
-            renders: Renders::initialize(capacity),
+            renders: VecIndexedByEid::initialize(capacity),
             owner: Owner::initialize(capacity),
             alignments: Alignments::initialize(capacity),
             healths: Healths::initialize(capacity)
@@ -97,7 +97,7 @@ impl Components {
             decision_timers: self.decision_timers.clone().to_map(),
             ais: self.ais.clone().to_map(),
             states: self.states.clone().to_map(),
-            renders: self.renders.the_values().clone().to_map(),
+            renders: self.renders.clone().to_map(),
             owner: self.owner.the_values().clone().to_map(),
             alignments: self.alignments.the_values().clone().to_map(),
             healths: self.healths.the_values().clone().to_map()

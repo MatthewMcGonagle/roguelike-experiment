@@ -21,7 +21,8 @@ fn draw_square(coords: &Coordinates, coord_scale: usize, render: &Render, canvas
     canvas.fill_rect(square).map_err(|e| Errors::SDL3Error(e))
 }
 
-pub fn draw_squares(coords: &VecIndexedByEid<Coordinates>, coord_scale: usize, renders: &Renders, canvas: &mut Canvas<Window>) -> Result<(), Errors> { 
+pub fn draw_squares(
+    coords: &VecIndexedByEid<Coordinates>, coord_scale: usize, renders: &VecIndexedByEid<Render>, canvas: &mut Canvas<Window>) -> Result<(), Errors> { 
     for (e_id, c) in coords.iter_w_eid() {
         match c {
             None => (),
