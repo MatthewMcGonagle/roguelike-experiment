@@ -416,7 +416,7 @@ fn shift_of(direction: &Direction) -> (i32, i32) {
 }
 
 pub fn make_decisions( 
-    decisions_ready: &mut Vec<DecisionReady>, components: &mut Components, queries: &Queries, planned_actions: &mut PlannedActions
+    decisions_ready: &mut Vec<DecisionReady>, components: &mut Components, queries: &Queries, planned_actions: &mut Vec<Action>
     ) -> Result<Option<LoopState>, Errors> {
     let mut e_id_needs_user_decision: Option<usize> = None;
 
@@ -430,7 +430,7 @@ pub fn make_decisions(
             _ => {
                 let action = make_decision(e_id, &mut ai, components, queries)?;
                 let entity_ai = components.ais.get_mut(e_id).ok_or(Errors::MissingExpectedEid)?;
-                planned_actions.values.push(action);
+                planned_actions.push(action);
                 *entity_ai = ai;
             }
         }
@@ -456,30 +456,30 @@ fn decide_user_direction_action(e_id: usize, direction: Direction, components: &
     }
 }
 
-pub fn make_user_decision(e_id: usize, key_press: &Keycode, planned_actions: &mut PlannedActions, components: &Components, queries: &Queries) ->
+pub fn make_user_decision(e_id: usize, key_press: &Keycode, planned_actions: &mut Vec<Action>, components: &Components, queries: &Queries) ->
     Result<Option<LoopState>, Errors> {
     let loop_state = match key_press {
         Keycode::J => {
             let action = decide_user_direction_action(e_id, Direction {x: Sign::Zero, y: Sign::Positive}, components, queries)?;
-            planned_actions.values.push(action);
+            planned_actions.push(action);
             println!("Pressed J");
             Some(LoopState::MakeDecisions)
         },
         Keycode::K => {
             let action = decide_user_direction_action(e_id, Direction {x: Sign::Zero, y: Sign::Negative}, components, queries)?;
-            planned_actions.values.push(action);
+            planned_actions.push(action);
             println!("Pressed K");
             Some(LoopState::MakeDecisions)
         },
         Keycode::L => {
             let action = decide_user_direction_action(e_id, Direction {x: Sign::Positive, y: Sign::Zero}, components, queries)?;
-            planned_actions.values.push(action);
+            planned_actions.push(action);
             println!("Pressed L");
             Some(LoopState::MakeDecisions)
         },
         Keycode::H => {
             let action = decide_user_direction_action(e_id, Direction {x: Sign::Negative, y: Sign::Zero}, components, queries)?;
-            planned_actions.values.push(action);
+            planned_actions.push(action);
             println!("Pressed H");
             Some(LoopState::MakeDecisions)
         },
@@ -527,8 +527,8 @@ fn do_action(
 }
 
 pub fn do_actions(game_state: &mut GameState) -> Result<(), Errors> {
-    while !game_state.planned_actions.values.is_empty() {
-        let action = game_state.planned_actions.values.pop().unwrap();
+    while !game_state.planned_actions.is_empty() {
+        let action = game_state.planned_actions.pop().unwrap();
         match do_action(action, &mut game_state.to_kill, &mut game_state.components, &mut game_state.queries, &mut game_state.entities)? {
             Some(reaction) => game_state.reactions_ready.values.push(reaction),
             None => ()
