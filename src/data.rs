@@ -201,3 +201,7 @@ pub enum Action {
 pub enum Reaction {
     Kill(usize)
 }
+
+pub struct DecisionReady {
+    pub e_id: usize
+}

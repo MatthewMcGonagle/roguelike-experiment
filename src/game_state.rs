@@ -38,7 +38,7 @@ impl ToKill {
 pub struct GameState {
     pub loop_state: LoopState,
     pub display: Display,
-    pub decisions_ready: Vec<usize>,
+    pub decisions_ready: Vec<DecisionReady>,
     pub planned_actions: PlannedActions,
     pub reactions_ready: ReactionsReady,
     pub to_kill: ToKill,
