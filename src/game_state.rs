@@ -5,16 +5,6 @@ use crate::entities::*;
 
 const CAPACITY: usize = 10;
 
-pub struct ReactionsReady {
-    pub values: Vec<Reaction>
-}
-
-impl ReactionsReady {
-    pub fn initialize(capacity: usize) -> ReactionsReady {
-        ReactionsReady { values: Vec::with_capacity(capacity) }
-    }
-}
-
 pub struct ToKill {
     pub values: Vec<usize>
 }
@@ -30,7 +20,7 @@ pub struct GameState {
     pub display: Display,
     pub decisions_ready: Vec<DecisionReady>,
     pub planned_actions: Vec<Action>,
-    pub reactions_ready: ReactionsReady,
+    pub reactions_ready: Vec<Reaction>,
     pub to_kill: ToKill,
     pub components: Components,
     pub queries: Queries,
@@ -44,7 +34,7 @@ impl GameState {
             display: display,
             decisions_ready: Vec::with_capacity(CAPACITY),
             planned_actions: Vec::with_capacity(CAPACITY),
-            reactions_ready: ReactionsReady::initialize(CAPACITY),
+            reactions_ready: Vec::with_capacity(CAPACITY),
             to_kill: ToKill::initialize(CAPACITY),
             components: Components::initialize(CAPACITY),
             queries: Queries::initialize(CAPACITY, coord_width, coord_height),

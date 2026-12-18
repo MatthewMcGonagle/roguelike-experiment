@@ -530,7 +530,7 @@ pub fn do_actions(game_state: &mut GameState) -> Result<(), Errors> {
     while !game_state.planned_actions.is_empty() {
         let action = game_state.planned_actions.pop().unwrap();
         match do_action(action, &mut game_state.to_kill, &mut game_state.components, &mut game_state.queries, &mut game_state.entities)? {
-            Some(reaction) => game_state.reactions_ready.values.push(reaction),
+            Some(reaction) => game_state.reactions_ready.push(reaction),
             None => ()
         }
     }
@@ -543,9 +543,9 @@ fn do_reaction(reaction: Reaction, to_kill: &mut ToKill) {
     }
 }
 
-pub fn do_reactions(reactions_ready: &mut ReactionsReady, to_kill: &mut ToKill) {
-    while !reactions_ready.values.is_empty() {
-        let reaction = reactions_ready.values.pop().unwrap();
+pub fn do_reactions(reactions_ready: &mut Vec<Reaction>, to_kill: &mut ToKill) {
+    while !reactions_ready.is_empty() {
+        let reaction = reactions_ready.pop().unwrap();
         do_reaction(reaction, to_kill);
     }
 }
