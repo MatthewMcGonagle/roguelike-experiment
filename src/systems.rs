@@ -4,7 +4,6 @@ use sdl3::render::Canvas;
 use sdl3::video::Window;
 
 use crate::components::*;
-use crate::components::for_entities::*;
 use crate::containers::*;
 use crate::data::*;
 use crate::game_state::*;
@@ -44,11 +43,11 @@ fn update_timer(timer: &mut Timer) -> bool {
     }
 }
 
-pub fn update_timers(decision_timers: &mut VecIndexedByEid<Timer>, decisions_ready: &mut DecisionsReady) {
+pub fn update_timers(decision_timers: &mut VecIndexedByEid<Timer>, decisions_ready: &mut Vec<usize>) {
     for (e_id, maybe_timer) in decision_timers.iter_mut_w_eid() {
         if let Some(t) = maybe_timer.as_mut() { 
             if update_timer(t) {
-                decisions_ready.add(e_id);
+                decisions_ready.push(e_id);
             }
         }
     }
@@ -417,12 +416,12 @@ fn shift_of(direction: &Direction) -> (i32, i32) {
 }
 
 pub fn make_decisions( 
-    decisions_ready: &mut DecisionsReady, components: &mut Components, queries: &Queries, planned_actions: &mut PlannedActions
+    decisions_ready: &mut Vec<usize>, components: &mut Components, queries: &Queries, planned_actions: &mut PlannedActions
     ) -> Result<Option<LoopState>, Errors> {
     let mut e_id_needs_user_decision: Option<usize> = None;
 
-    while !decisions_ready.values.is_empty() && e_id_needs_user_decision.is_none() {
-        let e_id = decisions_ready.values.pop().unwrap();
+    while !decisions_ready.is_empty() && e_id_needs_user_decision.is_none() {
+        let e_id = decisions_ready.pop().unwrap();
         let mut ai = (components.ais.get_mut(e_id).ok_or(Errors::MissingExpectedEid)?).clone();
         match ai {
             Ai::User => {

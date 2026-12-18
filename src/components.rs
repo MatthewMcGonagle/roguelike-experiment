@@ -1,8 +1,5 @@
-pub mod for_entities;
-
 use crate::containers::*;
 use crate::data::*;
-use for_entities::*;
 use std::collections::HashMap;
 
 pub trait ComponentData<'a, T, U> where

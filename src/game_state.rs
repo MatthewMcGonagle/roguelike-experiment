@@ -1,6 +1,5 @@
 use crate::components::*;
 use crate::queries::*;
-use crate::components::for_entities::*;
 use crate::data::*;
 use crate::entities::*;
 
@@ -39,7 +38,7 @@ impl ToKill {
 pub struct GameState {
     pub loop_state: LoopState,
     pub display: Display,
-    pub decisions_ready: DecisionsReady,
+    pub decisions_ready: Vec<usize>,
     pub planned_actions: PlannedActions,
     pub reactions_ready: ReactionsReady,
     pub to_kill: ToKill,
@@ -53,7 +52,7 @@ impl GameState {
         GameState {
             loop_state: loop_state,
             display: display,
-            decisions_ready: DecisionsReady::initialize(CAPACITY),
+            decisions_ready: Vec::with_capacity(CAPACITY),
             planned_actions: PlannedActions::initialize(CAPACITY),
             reactions_ready: ReactionsReady::initialize(CAPACITY),
             to_kill: ToKill::initialize(CAPACITY),
