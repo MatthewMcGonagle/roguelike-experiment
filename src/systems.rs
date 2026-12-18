@@ -510,7 +510,7 @@ fn do_attack(e_id: usize, target_id: usize, components: &mut Components) -> Opti
 }
 
 fn do_action(
-    action: Action, to_kill: &mut ToKill, components: &mut Components, queries: &mut Queries, entities: &mut Entities)
+    action: Action, to_kill: &mut Vec<ToKill>, components: &mut Components, queries: &mut Queries, entities: &mut Entities)
         -> Result<Option<Reaction>, Errors> {
     match action {
         Action::Move(e_id, direction) => {
@@ -520,7 +520,7 @@ fn do_action(
             Ok(None)
         },
         Action::Spawn(e_id) => { spawn_square(e_id, components, queries, entities).map(|_x| None) },
-        Action::Kill(e_id) => { to_kill.values.push(e_id); Ok(None) },
+        Action::Kill(e_id) => { to_kill.push(ToKill { e_id }); Ok(None) },
         Action::Attack(e_id, target_id) => Ok(do_attack(e_id, target_id, components)),
         _ => Ok(None)
     }
@@ -537,22 +537,22 @@ pub fn do_actions(game_state: &mut GameState) -> Result<(), Errors> {
     Ok(())
 }
 
-fn do_reaction(reaction: Reaction, to_kill: &mut ToKill) {
+fn do_reaction(reaction: Reaction, to_kill: &mut Vec<ToKill>) {
     match reaction {
-        Reaction::Kill(e_id) => to_kill.values.push(e_id)
+        Reaction::Kill(e_id) => to_kill.push(ToKill { e_id })
     }
 }
 
-pub fn do_reactions(reactions_ready: &mut Vec<Reaction>, to_kill: &mut ToKill) {
+pub fn do_reactions(reactions_ready: &mut Vec<Reaction>, to_kill: &mut Vec<ToKill>) {
     while !reactions_ready.is_empty() {
         let reaction = reactions_ready.pop().unwrap();
         do_reaction(reaction, to_kill);
     }
 }
 
-pub fn do_killings(to_kill: &mut ToKill, components: &mut Components, queries: &mut Queries, entities: &mut Entities) {
-    while !to_kill.values.is_empty() {
-        let e_id = to_kill.values.pop().unwrap();
+pub fn do_killings(to_kill: &mut Vec<ToKill>, components: &mut Components, queries: &mut Queries, entities: &mut Entities) {
+    while !to_kill.is_empty() {
+        let e_id = to_kill.pop().unwrap().e_id;
         entities.remove(e_id, components, queries);
     }
 }

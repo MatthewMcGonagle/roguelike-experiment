@@ -205,3 +205,7 @@ pub enum Reaction {
 pub struct DecisionReady {
     pub e_id: usize
 }
+
+pub struct ToKill {
+    pub e_id: usize
+}
