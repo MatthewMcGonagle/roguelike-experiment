@@ -140,7 +140,7 @@ fn do_killings_works() {
             health: Some(30),
             ..EntityBuffer::empty()}).unwrap();
 
-    let mut to_kill = ToKill { values : vec![second] };
+    let mut to_kill = vec![ToKill{ e_id: second }];
 
     do_killings(&mut to_kill, &mut components, &mut queries, &mut entities);
 
