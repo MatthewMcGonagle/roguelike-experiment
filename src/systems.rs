@@ -21,7 +21,7 @@ fn draw_square(coords: &Coordinates, coord_scale: usize, render: &Render, canvas
 }
 
 pub fn draw_squares(
-    coords: &VecIndexedByEid<Coordinates>, coord_scale: usize, renders: &VecIndexedByEid<Render>, canvas: &mut Canvas<Window>) -> Result<(), Errors> { 
+    coords: &impl ByEid<Coordinates>, coord_scale: usize, renders: &impl ByEid<Render>, canvas: &mut Canvas<Window>) -> Result<(), Errors> { 
     for (e_id, c) in coords.iter_w_eid() {
         match c {
             None => (),
@@ -43,7 +43,7 @@ fn update_timer(timer: &mut Timer) -> bool {
     }
 }
 
-pub fn update_timers(decision_timers: &mut VecIndexedByEid<Timer>, decisions_ready: &mut Vec<DecisionReady>) {
+pub fn update_timers(decision_timers: &mut impl ByEid<Timer>, decisions_ready: &mut Vec<DecisionReady>) {
     for (e_id, maybe_timer) in decision_timers.iter_mut_w_eid() {
         if let Some(t) = maybe_timer.as_mut() { 
             if update_timer(t) {
@@ -53,7 +53,7 @@ pub fn update_timers(decision_timers: &mut VecIndexedByEid<Timer>, decisions_rea
     }
 }
 
-fn move_coords_for_blocking(e_id: usize, e_coords: &mut VecIndexedByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates) -> Option<()> {
+fn move_coords_for_blocking(e_id: usize, e_coords: &mut impl ByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates) -> Option<()> {
     let target_space = c_query.get_mut(target_coords.x, target_coords.y).ok()?;
     match target_space {
         SpaceData::Empty => {
@@ -69,7 +69,7 @@ fn move_coords_for_blocking(e_id: usize, e_coords: &mut VecIndexedByEid<Coordina
 }
 
 fn move_coords(
-    e_id: usize, blocking: &mut VecIndexedByEid<BlockingType>, e_coords: &mut VecIndexedByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates
+    e_id: usize, blocking: &mut impl ByEid<BlockingType>, e_coords: &mut impl ByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates
     ) -> Option<()> {
     if blocking.get(e_id).map(|b| b.clone() == BlockingType::Movement).unwrap_or(false) {
         move_coords_for_blocking(e_id, e_coords, c_query, target_coords)
@@ -91,8 +91,8 @@ fn target_of_shift(coords: &Coordinates, coord_width: usize, coord_height: usize
 
 fn shift(
     e_id: usize,
-    blocking: &mut VecIndexedByEid<BlockingType>,
-    e_coords: &mut VecIndexedByEid<Coordinates>,
+    blocking: &mut impl ByEid<BlockingType>,
+    e_coords: &mut impl ByEid<Coordinates>,
     c_query: &mut CoordinatesQuery,
     coord_width: usize,
     coord_height: usize,
@@ -323,7 +323,7 @@ fn decide_hunting_target<'a>(
     hunter_coords: &Coordinates,
     target_alignment: &AlignmentType,
     target_coords: &Coordinates,
-    alignments: &VecIndexedByEid<AlignmentType>,
+    alignments: &impl ByEid<AlignmentType>,
     queries: &Queries)
     -> Result<Action, Errors> {
 
@@ -357,7 +357,7 @@ fn decide_hunting_target<'a>(
 }
 
 fn find_hunting_target<'a>(
-    max_line_distance: i32, hunter_coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a VecIndexedByEid<Coordinates>, queries: &Queries)
+    max_line_distance: i32, hunter_coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a impl ByEid<Coordinates>, queries: &Queries)
     -> Result<Option<(AlignmentType, i32, usize, &'a Coordinates)>, Errors>
 {
     let target_alignment = match alignment {
@@ -380,8 +380,8 @@ fn decide_hunting<'a>(
     e_id: usize,
     coords: &Coordinates,
     alignment: &AlignmentType,
-    coordinates: &'a VecIndexedByEid<Coordinates>,
-    alignments: &VecIndexedByEid<AlignmentType>,
+    coordinates: &'a impl ByEid<Coordinates>,
+    alignments: &impl ByEid<AlignmentType>,
     queries: &Queries) ->
     Result<Action, Errors>
 {
