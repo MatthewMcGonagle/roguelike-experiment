@@ -2,34 +2,6 @@ use crate::containers::*;
 use crate::data::*;
 use std::collections::HashMap;
 
-pub trait ComponentData<T, U> where
-    T: Clone,
-    U: ByEid<T>
-{
-    fn by_eid(&self) -> &U;
-    fn mut_by_eid(&mut self) -> &mut U;
-    fn component_type() -> ComponentType;
-
-    fn add(&mut self, e_id: usize, value: T) -> ComponentType {
-        self.mut_by_eid().add_or_replace(e_id, value);
-        Self::component_type()
-    }
-}
-
-pub trait AssociatedComponentType {
-    fn associated() -> ComponentType;
-}
-
-impl<T, U> ComponentData<T, U> for U
-where
-    T: Clone,
-    U: ByEid<T> + AssociatedComponentType
-{
-    fn by_eid(&self) -> &U { &self }
-    fn mut_by_eid(&mut self) -> &mut U { self }
-    fn component_type() -> ComponentType { U::associated() }
-}
-
 #[derive(Debug, PartialEq)]
 pub struct ComponentMaps {
     pub coords: HashMap<usize, Coordinates>,
