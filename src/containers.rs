@@ -4,13 +4,13 @@ use std::slice::Iter;
 use std::slice::IterMut;
 use std::collections::HashMap;
 
-pub trait ByEid<'a, T> where T: 'a {
+pub trait ByEid<T> {
     fn get(&self, e_id: usize) -> Option<&T>;
     fn get_mut(&mut self, e_id: usize) -> Option<&mut T>;
     fn remove(&mut self, e_id: usize);
     fn add_or_replace(&mut self, e_id: usize, value: T);
-    fn iter_w_eid(&'a self) -> impl Iterator<Item = (usize, &'a Option<T>)>;
-    fn iter_mut_w_eid(&'a mut self) -> impl Iterator<Item = (usize, &'a mut Option<T>)>;
+    fn iter_w_eid<'a>(&'a self) -> impl Iterator<Item = (usize, &'a Option<T>)> where T: 'a;
+    fn iter_mut_w_eid<'a>(&'a mut self) -> impl Iterator<Item = (usize, &'a mut Option<T>)> where T: 'a;
     fn to_map(self) -> HashMap<usize, T>;
 }
 
