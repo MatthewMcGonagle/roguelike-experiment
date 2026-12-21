@@ -27,36 +27,33 @@ impl<T> VecIndexedByEid<T> {
     pub fn from_exactly(maybe_values: Vec<Option<T>>) -> VecIndexedByEid<T> {
         VecIndexedByEid { values: maybe_values }
     }
-
-    // TODO: Move to impl of ByEid for VecIndexedByEid
-    pub fn get(&self, e_id: usize) -> Option<&T> { self.values.get(e_id).map(|x| x.as_ref()).flatten() }
-
-    pub fn get_mut(&mut self, e_id: usize) -> Option<&mut T> { self.values.get_mut(e_id).map(|x| x.as_mut()).flatten() }
-
-    pub fn remove(&mut self, e_id: usize) { self.values.get_mut(e_id).map(|maybe_x| *maybe_x = None); } 
-
-
-    pub fn iter_w_eid(&self) -> Enumerate<Iter<'_, Option<T>>> { self.values.iter().enumerate() }
-
-    pub fn iter_mut_w_eid(&mut self) -> Enumerate<IterMut<'_, Option<T>>> { self.values.iter_mut().enumerate() }
-
-    pub fn to_map(self) -> HashMap<usize, T> {
-        HashMap::from_iter(
-            self.values.into_iter()
-                .enumerate()
-                .flat_map(|(eid, maybe_t)| Some((eid, maybe_t?)))
-                .collect::<Vec<(usize, T)>>())
-    }
 }
 
-impl<T: Clone> VecIndexedByEid<T> {
-    // TODO: Move to impl of ByEid for VecIndexedByEid
-    pub fn add_or_replace(&mut self, e_id: usize, t: T) {
+impl<T: Clone> ByEid<T> for VecIndexedByEid<T> {
+    fn get(&self, e_id: usize) -> Option<&T> { self.values.get(e_id).map(|x| x.as_ref()).flatten() }
+
+    fn get_mut(&mut self, e_id: usize) -> Option<&mut T> { self.values.get_mut(e_id).map(|x| x.as_mut()).flatten() }
+
+    fn remove(&mut self, e_id: usize) { self.values.get_mut(e_id).map(|maybe_x| *maybe_x = None); } 
+ 
+    fn add_or_replace(&mut self, e_id: usize, t: T) {
         let len_needed_for_new = e_id + 1;
         if len_needed_for_new > self.values.len() {
             self.values.resize(len_needed_for_new, None);
         }
         self.values[e_id] = Some(t);
+    }  
+
+    fn iter_w_eid<'a>(&'a self) -> impl Iterator<Item = (usize, &'a Option<T>)> where T: 'a { self.values.iter().enumerate() }
+
+    fn iter_mut_w_eid<'a>(&'a mut self) -> impl Iterator<Item = (usize, &'a mut Option <T>)> where T: 'a { self.values.iter_mut().enumerate() }
+
+    fn to_map(self) -> HashMap<usize, T> {
+        HashMap::from_iter(
+            self.values.into_iter()
+                .enumerate()
+                .flat_map(|(eid, maybe_t)| Some((eid, maybe_t?)))
+                .collect::<Vec<(usize, T)>>())
     }
 }
 
