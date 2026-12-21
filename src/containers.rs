@@ -1,7 +1,4 @@
 use std::fmt;
-use std::iter::Enumerate;
-use std::slice::Iter;
-use std::slice::IterMut;
 use std::collections::HashMap;
 
 pub trait ByEid<T> {
