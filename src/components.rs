@@ -59,17 +59,17 @@ impl Components {
         }
     }
 
-    pub fn to_maps(&self) -> ComponentMaps {
+    pub fn to_maps(self) -> ComponentMaps {
         ComponentMaps {
-            coords: self.coords.clone().to_map(),
-            blocking: self.blocking.clone().to_map(),
-            decision_timers: self.decision_timers.clone().to_map(),
-            ais: self.ais.clone().to_map(),
-            states: self.states.clone().to_map(),
-            renders: self.renders.clone().to_map(),
-            owner: self.owner.clone().to_map(),
-            alignments: self.alignments.clone().to_map(),
-            healths: self.healths.clone().to_map()
+            coords: self.coords.to_map(),
+            blocking: self.blocking.to_map(),
+            decision_timers: self.decision_timers.to_map(),
+            ais: self.ais.to_map(),
+            states: self.states.to_map(),
+            renders: self.renders.to_map(),
+            owner: self.owner.to_map(),
+            alignments: self.alignments.to_map(),
+            healths: self.healths.to_map()
         }
     } 
 }
