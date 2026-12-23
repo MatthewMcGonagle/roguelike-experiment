@@ -72,8 +72,8 @@ fn remove_works_on_owner() {
     assert_eq!(
         queries,
         Queries {
-            component_types: VecIndexedByEid::from_exactly(&vec![None, None]),
-            owns: VecIndexedByEid::from_exactly(&vec![None]),
+            component_types: VecIndexedByEid::from_exactly(vec![None, None]),
+            owns: VecIndexedByEid::from_exactly(vec![None]),
             ..Queries::initialize(0, 0, 0)
         });
 }
@@ -106,9 +106,9 @@ fn remove_works_on_owned() {
     assert_eq!(
         queries,
         Queries {
-            owns: VecIndexedByEid::from_exactly(&vec![None]),
+            owns: VecIndexedByEid::from_exactly(vec![None]),
             component_types: VecIndexedByEid::from_exactly(
-                &vec![Some(vec![]), None]),
+                vec![Some(vec![]), None]),
             ..Queries::initialize(0, 0, 0)
         });
 }
@@ -140,7 +140,7 @@ fn do_killings_works() {
             health: Some(30),
             ..EntityBuffer::empty()}).unwrap();
 
-    let mut to_kill = ToKill { values : vec![second] };
+    let mut to_kill = vec![ToKill{ e_id: second }];
 
     do_killings(&mut to_kill, &mut components, &mut queries, &mut entities);
 
@@ -157,7 +157,7 @@ fn do_killings_works() {
         queries,
         Queries {
             component_types: VecIndexedByEid::from_exactly(
-                &vec![
+                vec![
                     Some(vec![ComponentType::Health]),
                     None,
                     Some(vec![ComponentType::Health])
@@ -187,8 +187,8 @@ fn ai_kill_owner_decision_works() {
     assert_eq!(
         game_state.queries,
         Queries {
-            component_types: VecIndexedByEid::from_exactly(&vec![None, None]),
-            owns: VecIndexedByEid::from_exactly(&vec![None]),
+            component_types: VecIndexedByEid::from_exactly(vec![None, None]),
+            owns: VecIndexedByEid::from_exactly(vec![None]),
             ..Queries::initialize(0, 0, 0)
         });
 }

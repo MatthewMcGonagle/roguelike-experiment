@@ -73,19 +73,20 @@ impl Entities {
         Entities::add_to_coords_query_when_needed(queries, entity, e_id)?;
 
         let components_added = Vec::from([
-            entity.ai.as_ref().map(|ai| components.ais.add(e_id, ai.clone())),
+            entity.ai.as_ref().map(|ai| { components.ais.add_or_replace(e_id, ai.clone()); ComponentType::Ai }),
             entity.alignment.as_ref().map(|a| {
                 // TODO: Make an error when missing.
                 let _ = queries.alignments.get_mut(a).map(|es| es.insert(e_id));
-                components.alignments.add(e_id, a.clone())
+                components.alignments.add_or_replace(e_id, a.clone());
+                ComponentType::Alignment
                 }),
-            entity.blocking.as_ref().map(|b| components.blocking.add(e_id, b.clone())),
-            entity.coords.as_ref().map(|cs| components.coords.add(e_id, cs.clone())),
-            entity.decision_timer.as_ref().map(|dt| components.decision_timers.add(e_id, dt.clone())),
-            entity.health.as_ref().map(|h| components.healths.add(e_id, h.clone())),
-            entity.owner.map(|o| components.owner.add(e_id, o)),
-            entity.render.as_ref().map(|r| components.renders.add(e_id, r.clone())),
-            entity.state.as_ref().map(|s| components.states.add(e_id, s.clone()))
+            entity.blocking.as_ref().map(|b| { components.blocking.add_or_replace(e_id, b.clone()); ComponentType::Blocking }),
+            entity.coords.as_ref().map(|cs| { components.coords.add_or_replace(e_id, cs.clone()); ComponentType::Coordinates }),
+            entity.decision_timer.as_ref().map(|dt| { components.decision_timers.add_or_replace(e_id, dt.clone()); ComponentType::DecisionTimer }),
+            entity.health.as_ref().map(|h| { components.healths.add_or_replace(e_id, h.clone()); ComponentType::Health }),
+            entity.owner.map(|o| { components.owner.add_or_replace(e_id, o); ComponentType::Owner }),
+            entity.render.as_ref().map(|r| { components.renders.add_or_replace(e_id, r.clone()); ComponentType::Render }),
+            entity.state.as_ref().map(|s| { components.states.add_or_replace(e_id, s.clone()); ComponentType::State })
         ]).into_iter().flatten().collect();
         queries.component_types.add_or_replace(e_id, components_added);
 

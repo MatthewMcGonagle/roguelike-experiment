@@ -4,8 +4,7 @@ use sdl3::render::Canvas;
 use sdl3::video::Window;
 
 use crate::components::*;
-use crate::components::for_entities::*;
-use crate::containers::ByEid;
+use crate::containers::*;
 use crate::data::*;
 use crate::game_state::*;
 use crate::entities::Entities;
@@ -21,7 +20,8 @@ fn draw_square(coords: &Coordinates, coord_scale: usize, render: &Render, canvas
     canvas.fill_rect(square).map_err(|e| Errors::SDL3Error(e))
 }
 
-pub fn draw_squares(coords: &CoordinateComponents, coord_scale: usize, renders: &Renders, canvas: &mut Canvas<Window>) -> Result<(), Errors> { 
+pub fn draw_squares(
+    coords: &impl ByEid<Coordinates>, coord_scale: usize, renders: &impl ByEid<Render>, canvas: &mut Canvas<Window>) -> Result<(), Errors> { 
     for (e_id, c) in coords.iter_w_eid() {
         match c {
             None => (),
@@ -43,17 +43,17 @@ fn update_timer(timer: &mut Timer) -> bool {
     }
 }
 
-pub fn update_timers(decision_timers: &mut DecisionTimers, decisions_ready: &mut DecisionsReady) {
+pub fn update_timers(decision_timers: &mut impl ByEid<Timer>, decisions_ready: &mut Vec<DecisionReady>) {
     for (e_id, maybe_timer) in decision_timers.iter_mut_w_eid() {
         if let Some(t) = maybe_timer.as_mut() { 
             if update_timer(t) {
-                decisions_ready.add(e_id);
+                decisions_ready.push(DecisionReady { e_id });
             }
         }
     }
 }
 
-fn move_coords_for_blocking(e_id: usize, e_coords: &mut CoordinateComponents, c_query: &mut CoordinatesQuery, target_coords: Coordinates) -> Option<()> {
+fn move_coords_for_blocking(e_id: usize, e_coords: &mut impl ByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates) -> Option<()> {
     let target_space = c_query.get_mut(target_coords.x, target_coords.y).ok()?;
     match target_space {
         SpaceData::Empty => {
@@ -69,7 +69,7 @@ fn move_coords_for_blocking(e_id: usize, e_coords: &mut CoordinateComponents, c_
 }
 
 fn move_coords(
-    e_id: usize, blocking: &mut Blocking, e_coords: &mut CoordinateComponents, c_query: &mut CoordinatesQuery, target_coords: Coordinates
+    e_id: usize, blocking: &mut impl ByEid<BlockingType>, e_coords: &mut impl ByEid<Coordinates>, c_query: &mut CoordinatesQuery, target_coords: Coordinates
     ) -> Option<()> {
     if blocking.get(e_id).map(|b| b.clone() == BlockingType::Movement).unwrap_or(false) {
         move_coords_for_blocking(e_id, e_coords, c_query, target_coords)
@@ -90,7 +90,12 @@ fn target_of_shift(coords: &Coordinates, coord_width: usize, coord_height: usize
 }
 
 fn shift(
-    e_id: usize, blocking: &mut Blocking, e_coords: &mut CoordinateComponents, c_query: &mut CoordinatesQuery, coord_width: usize, coord_height: usize,
+    e_id: usize,
+    blocking: &mut impl ByEid<BlockingType>,
+    e_coords: &mut impl ByEid<Coordinates>,
+    c_query: &mut CoordinatesQuery,
+    coord_width: usize,
+    coord_height: usize,
     shift: (i32, i32)
     ) -> Option<()> {
     let coords = e_coords.get(e_id)?;
@@ -312,9 +317,14 @@ fn find_path_next_move(path_length_max: i32, origin: &Coordinates, dest: &Coordi
     Ok(maybe_next_move)
 }
 
-fn decide_hunting_target<'a, T: ByEid<'a, AlignmentType>>(
+fn decide_hunting_target<'a>(
     max_path_length: i32,
-    e_id: usize, hunter_coords: &Coordinates, target_alignment: &AlignmentType, target_coords: &Coordinates, alignments: &T, queries: &Queries)
+    e_id: usize,
+    hunter_coords: &Coordinates,
+    target_alignment: &AlignmentType,
+    target_coords: &Coordinates,
+    alignments: &impl ByEid<AlignmentType>,
+    queries: &Queries)
     -> Result<Action, Errors> {
 
     let next_move = find_path_next_move(max_path_length, hunter_coords, target_coords, queries)?;
@@ -346,8 +356,8 @@ fn decide_hunting_target<'a, T: ByEid<'a, AlignmentType>>(
     Ok(action)
 }
 
-fn find_hunting_target<'a, T: ByEid<'a, Coordinates>>(
-    max_line_distance: i32, hunter_coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a T, queries: &Queries)
+fn find_hunting_target<'a>(
+    max_line_distance: i32, hunter_coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a impl ByEid<Coordinates>, queries: &Queries)
     -> Result<Option<(AlignmentType, i32, usize, &'a Coordinates)>, Errors>
 {
     let target_alignment = match alignment {
@@ -366,8 +376,13 @@ fn find_hunting_target<'a, T: ByEid<'a, Coordinates>>(
     Ok(targets.min().map(|(d2, x, c)| (target_alignment, d2, x, c)))
 }
 
-fn decide_hunting<'a, T: ByEid<'a, Coordinates>, U: ByEid<'a, AlignmentType>>(
-    e_id: usize, coords: &Coordinates, alignment: &AlignmentType, coordinates: &'a T, alignments: &U, queries: &Queries) ->
+fn decide_hunting<'a>(
+    e_id: usize,
+    coords: &Coordinates,
+    alignment: &AlignmentType,
+    coordinates: &'a impl ByEid<Coordinates>,
+    alignments: &impl ByEid<AlignmentType>,
+    queries: &Queries) ->
     Result<Action, Errors>
 {
     let max_distance = 5;
@@ -401,12 +416,12 @@ fn shift_of(direction: &Direction) -> (i32, i32) {
 }
 
 pub fn make_decisions( 
-    decisions_ready: &mut DecisionsReady, components: &mut Components, queries: &Queries, planned_actions: &mut PlannedActions
+    decisions_ready: &mut Vec<DecisionReady>, components: &mut Components, queries: &Queries, planned_actions: &mut Vec<Action>
     ) -> Result<Option<LoopState>, Errors> {
     let mut e_id_needs_user_decision: Option<usize> = None;
 
-    while !decisions_ready.values.is_empty() && e_id_needs_user_decision.is_none() {
-        let e_id = decisions_ready.values.pop().unwrap();
+    while !decisions_ready.is_empty() && e_id_needs_user_decision.is_none() {
+        let e_id = decisions_ready.pop().unwrap().e_id;
         let mut ai = (components.ais.get_mut(e_id).ok_or(Errors::MissingExpectedEid)?).clone();
         match ai {
             Ai::User => {
@@ -415,7 +430,7 @@ pub fn make_decisions(
             _ => {
                 let action = make_decision(e_id, &mut ai, components, queries)?;
                 let entity_ai = components.ais.get_mut(e_id).ok_or(Errors::MissingExpectedEid)?;
-                planned_actions.values.push(action);
+                planned_actions.push(action);
                 *entity_ai = ai;
             }
         }
@@ -441,30 +456,30 @@ fn decide_user_direction_action(e_id: usize, direction: Direction, components: &
     }
 }
 
-pub fn make_user_decision(e_id: usize, key_press: &Keycode, planned_actions: &mut PlannedActions, components: &Components, queries: &Queries) ->
+pub fn make_user_decision(e_id: usize, key_press: &Keycode, planned_actions: &mut Vec<Action>, components: &Components, queries: &Queries) ->
     Result<Option<LoopState>, Errors> {
     let loop_state = match key_press {
         Keycode::J => {
             let action = decide_user_direction_action(e_id, Direction {x: Sign::Zero, y: Sign::Positive}, components, queries)?;
-            planned_actions.values.push(action);
+            planned_actions.push(action);
             println!("Pressed J");
             Some(LoopState::MakeDecisions)
         },
         Keycode::K => {
             let action = decide_user_direction_action(e_id, Direction {x: Sign::Zero, y: Sign::Negative}, components, queries)?;
-            planned_actions.values.push(action);
+            planned_actions.push(action);
             println!("Pressed K");
             Some(LoopState::MakeDecisions)
         },
         Keycode::L => {
             let action = decide_user_direction_action(e_id, Direction {x: Sign::Positive, y: Sign::Zero}, components, queries)?;
-            planned_actions.values.push(action);
+            planned_actions.push(action);
             println!("Pressed L");
             Some(LoopState::MakeDecisions)
         },
         Keycode::H => {
             let action = decide_user_direction_action(e_id, Direction {x: Sign::Negative, y: Sign::Zero}, components, queries)?;
-            planned_actions.values.push(action);
+            planned_actions.push(action);
             println!("Pressed H");
             Some(LoopState::MakeDecisions)
         },
@@ -495,7 +510,7 @@ fn do_attack(e_id: usize, target_id: usize, components: &mut Components) -> Opti
 }
 
 fn do_action(
-    action: Action, to_kill: &mut ToKill, components: &mut Components, queries: &mut Queries, entities: &mut Entities)
+    action: Action, to_kill: &mut Vec<ToKill>, components: &mut Components, queries: &mut Queries, entities: &mut Entities)
         -> Result<Option<Reaction>, Errors> {
     match action {
         Action::Move(e_id, direction) => {
@@ -505,39 +520,39 @@ fn do_action(
             Ok(None)
         },
         Action::Spawn(e_id) => { spawn_square(e_id, components, queries, entities).map(|_x| None) },
-        Action::Kill(e_id) => { to_kill.values.push(e_id); Ok(None) },
+        Action::Kill(e_id) => { to_kill.push(ToKill { e_id }); Ok(None) },
         Action::Attack(e_id, target_id) => Ok(do_attack(e_id, target_id, components)),
         _ => Ok(None)
     }
 }
 
 pub fn do_actions(game_state: &mut GameState) -> Result<(), Errors> {
-    while !game_state.planned_actions.values.is_empty() {
-        let action = game_state.planned_actions.values.pop().unwrap();
+    while !game_state.planned_actions.is_empty() {
+        let action = game_state.planned_actions.pop().unwrap();
         match do_action(action, &mut game_state.to_kill, &mut game_state.components, &mut game_state.queries, &mut game_state.entities)? {
-            Some(reaction) => game_state.reactions_ready.values.push(reaction),
+            Some(reaction) => game_state.reactions_ready.push(reaction),
             None => ()
         }
     }
     Ok(())
 }
 
-fn do_reaction(reaction: Reaction, to_kill: &mut ToKill) {
+fn do_reaction(reaction: Reaction, to_kill: &mut Vec<ToKill>) {
     match reaction {
-        Reaction::Kill(e_id) => to_kill.values.push(e_id)
+        Reaction::Kill(e_id) => to_kill.push(ToKill { e_id })
     }
 }
 
-pub fn do_reactions(reactions_ready: &mut ReactionsReady, to_kill: &mut ToKill) {
-    while !reactions_ready.values.is_empty() {
-        let reaction = reactions_ready.values.pop().unwrap();
+pub fn do_reactions(reactions_ready: &mut Vec<Reaction>, to_kill: &mut Vec<ToKill>) {
+    while !reactions_ready.is_empty() {
+        let reaction = reactions_ready.pop().unwrap();
         do_reaction(reaction, to_kill);
     }
 }
 
-pub fn do_killings(to_kill: &mut ToKill, components: &mut Components, queries: &mut Queries, entities: &mut Entities) {
-    while !to_kill.values.is_empty() {
-        let e_id = to_kill.values.pop().unwrap();
+pub fn do_killings(to_kill: &mut Vec<ToKill>, components: &mut Components, queries: &mut Queries, entities: &mut Entities) {
+    while !to_kill.is_empty() {
+        let e_id = to_kill.pop().unwrap().e_id;
         entities.remove(e_id, components, queries);
     }
 }
